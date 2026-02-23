@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes">
+    <title>Ramazon 2026 · Saharlik & Iftorlik</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, system-ui, -apple-system, 'Helvetica Neue', sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(145deg, #0b2a35 0%, #1b4a5c 40%, #2a6b7e 100%);
+            background-attachment: fixed;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            transition: background 1.2s ease;
+            position: relative;
+        }
+
+        /* interaktiv fon oʻzgarishi (iftor/saharlik vaqti) */
+        body.iftar-time {
+            background: linear-gradient(145deg, #4f2817, #8b4e2a, #c97e4e) !important;
+        }
+
+        body.saharlik-time {
+            background: linear-gradient(145deg, #163a4b, #225c74, #2f88a8) !important;
+        }
+
+        /* shisha panel (glassmorphism) */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(16px) saturate(180%);
+            -webkit-backdrop-filter: blur(16px) saturate(180%);
+            border-radius: 48px 48px 40px 40px;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            box-shadow: 0 30px 50px rgba(0, 0, 0, 0.3), inset 0 1px 3px rgba(255,255,255,0.3);
+            width: 100%;
+            max-width: 1300px;
+            padding: 28px 30px;
+            transition: all 0.3s;
+        }
+
+        /* asosiy kontent grid */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1.2fr 0.9fr;
+            gap: 24px;
+            align-items: start;
+        }
+
+        /* vaqt paneli (shisha) */
+        .time-card {
+            background: rgba(10, 30, 40, 0.25);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-radius: 36px;
+            padding: 28px 24px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            box-shadow: 0 15px 25px -8px rgba(0,0,0,0.4);
+        }
+
+        .location-badge {
+            display: inline-block;
+            background: rgba(255,255,240,0.15);
+            padding: 10px 22px;
+            border-radius: 60px;
+            color: #fff5e0;
+            font-weight: 400;
+            letter-spacing: 0.3px;
+            border: 1px solid rgba(255,215,150,0.4);
+            margin-bottom: 30px;
+            font-size: 1.1rem;
+            backdrop-filter: blur(4px);
+        }
+
+        .prayer-times {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 25px 35px;
+            margin-bottom: 30px;
+        }
+
+        .prayer-item {
+            flex: 1 1 200px;
+        }
+
+        .label {
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: rgba(255,255,220,0.8);
+            margin-bottom: 8px;
+        }
+
+        .value {
+            font-size: 2.8rem;
+            font-weight: 600;
+            color: white;
+            text-shadow: 0 4px 12px rgba(0,0,0,0.5);
+            line-height: 1.2;
+        }
+
+        .countdown-wrapper {
+            background: rgba(0, 0, 0, 0.25);
+            border-radius: 60px;
+            padding: 24px 22px;
+            margin: 20px 0 28px;
+            border: 1px solid rgba(255,215,140,0.4);
+            transition: all 0.3s;
+        }
+
+        .countdown-title {
+            color: #ffecb3;
+            font-size: 1.25rem;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        #countdown {
+            font-size: 3.8rem;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+            color: #fef9e8;
+            text-shadow: 0 0 20px #ffc107, 0 0 40px #ff9100;
+            animation: softPulse 1.8s infinite ease-in-out;
+            transition: transform 0.2s;
+            word-break: break-word;
+        }
+
+        @keyframes softPulse {
+            0% { text-shadow: 0 0 10px #ffb347, 0 0 25px #ffa726; transform: scale(1); }
+            50% { text-shadow: 0 0 25px #ffb347, 0 0 60px #ff9800; transform: scale(1.01); }
+            100% { text-shadow: 0 0 10px #ffb347, 0 0 25px #ffa726; transform: scale(1); }
+        }
+
+        .buttons-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            margin-top: 22px;
+        }
+
+        /* shaffof tugmalar + hover animatsiya */
+        .glass-btn {
+            background: rgba(240, 248, 255, 0.08);
+            border: 1.5px solid rgba(255, 235, 180, 0.5);
+            backdrop-filter: blur(10px);
+            padding: 14px 28px;
+            border-radius: 60px;
+            font-size: 1.1rem;
+            font-weight: 500;
+            color: #fcf3dd;
+            cursor: pointer;
+            transition: 0.3s;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .glass-btn:hover {
+            background: rgba(255, 215, 140, 0.25);
+            border-color: #ffdb9f;
+            color: #ffffff;
+            transform: translateY(-4px) scale(1.02);
+            box-shadow: 0 18px 25px -8px #00000066;
+        }
+
+        /* kunlar paneli (scroll) */
+        .days-panel {
+            background: rgba(10, 30, 35, 0.3);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-radius: 36px;
+            padding: 24px 20px;
+            border: 1px solid rgba(255, 200, 120, 0.25);
+            max-height: 650px;
+            overflow-y: auto;
+            scrollbar-width: thin;
+            scrollbar-color: #e4b574 #2a4b55;
+        }
+
+        .days-panel h3 {
+            color: #ffeac2;
+            font-weight: 400;
+            letter-spacing: 1px;
+            margin-bottom: 20px;
+            font-size: 1.9rem;
+            padding-left: 10px;
+        }
+
+        .days-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .day-card {
+            background: rgba(255,255,240,0.05);
+            border-radius: 30px;
+            padding: 18px 24px;
+            border: 1px solid rgba(255, 215, 140, 0.2);
+            transition: 0.25s;
+            cursor: pointer;
+            backdrop-filter: blur(4px);
+        }
+
+        .day-card:hover {
+            background: rgba(180, 210, 220, 0.2);
+            border-color: #fbc97f;
+            transform: translateX(8px) scale(1.01);
+        }
+
+        .day-card.active-day {
+            background: rgba(255, 190, 90, 0.3);
+            border: 2px solid #ffc489;
+            box-shadow: 0 0 25px #f7b85b;
+        }
+
+        .day-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: white;
+            margin-bottom: 4px;
+        }
+
+        .sura-info {
+            font-size: 1rem;
+            color: #ffdcaa;
+            margin-bottom: 4px;
+        }
+
+        .sura-meaning {
+            font-size: 0.95rem;
+            color: rgba(255,255,255,0.8);
+            margin-bottom: 4px;
+            font-style: italic;
+        }
+
+        .hadith {
+            font-size: 0.9rem;
+            color: #c7e5f0;
+            border-left: 3px solid #ffb152;
+            padding-left: 14px;
+            margin-top: 8px;
+        }
+
+        /* responsive */
+        @media (max-width: 850px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            .glass-panel { padding: 18px; }
+            #countdown { font-size: 2.8rem; }
+            .value { font-size: 2.4rem; }
+        }
+
+        @media (max-width: 480px) {
+            .buttons-row .glass-btn { width: 100%; justify-content: center; }
+        }
+
+        footer {
+            margin-top: 30px;
+            text-align: center;
+            color: rgba(255,245,210,0.7);
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="glass-panel">
+        <!-- asosiy ikki ustun -->
+        <div class="main-grid">
+            <!-- Chap taraf: vaqt va geolokatsiya -->
+            <div class="time-card">
+                <div class="location-badge" id="locationDisplay">
+                    📍 joylashuv aniqlanmoqda...
+                </div>
+
+                <div class="prayer-times">
+                    <div class="prayer-item">
+                        <div class="label">Saharlik</div>
+                        <div class="value" id="suhoorTime">--:--</div>
+                    </div>
+                    <div class="prayer-item">
+                        <div class="label">Iftorlik</div>
+                        <div class="value" id="iftarTime">--:--</div>
+                    </div>
+                </div>
+
+                <!-- Dinamik qolgan vaqt (sekundgacha) -->
+                <div class="countdown-wrapper">
+                    <div class="countdown-title">
+                        <span>⏳ Qolgan vaqt</span>
+                        <span id="nextEventLabel">(saharlikgacha)</span>
+                    </div>
+                    <div id="countdown">00:00:00</div>
+                </div>
+
+                <!-- interaktiv tugmalar (shisha) -->
+                <div class="buttons-row">
+                    <button class="glass-btn" id="todayBtn">🌙 Bugungi kun</button>
+                    <button class="glass-btn" id="locationRefreshBtn">📍 Geolokatsiyani yangilash</button>
+                </div>
+
+                <!-- holat va xabar -->
+                <div style="color: #ffefcf; margin-top: 24px; font-size: 1rem; opacity: 0.9;" id="statusMessage"></div>
+            </div>
+
+            <!-- O'ng panel: 30 kunlik suralar va izohlar -->
+            <div class="days-panel">
+                <h3>📖 Ramazon 30 kuni</h3>
+                <div class="days-grid" id="daysContainer"></div>
+            </div>
+        </div>
+
+        <footer>
+            ✦ har kuni yangi sura va hadis ✦
+        </footer>
+    </div>
+
+    <script>
+        (function() {
+            // ---------- MA'LUMOTLAR (30 kunlik suralar, o'zbekcha izoh) --------
+            const ramadanData = Array.from({ length: 30 }, (_, i) => {
+                const dayNum = i + 1;
+                // har bir kun uchun noziklik: Qur'on suralari tartibli (1–30 dan foydalanilgan)
+                const surahList = [
+                    { name: "Fotiha", number: 1, meaning: "Ochuvchi kitob — rahm va duo" },
+                    { name: "Baqara", number: 2, meaning: "Sigir — taqvo va sabr" },
+                    { name: "Oli Imron", number: 3, meaning: "Imron oilasi — iymon va birlik" },
+                    { name: "Niso", number: 4, meaning: "Ayollar — adl va oila" },
+                    { name: "Moida", number: 5, meaning: "Davasturxon — ahd va poklik" },
+                    { name: "An'om", number: 6, meaning: "Chorva — yagonalik" },
+                    { name: "A'rof", number: 7, meaning: "To'siqlar — pand-nasihat" },
+                    { name: "Anfol", number: 8, meaning: "O'ljalar — sabr va shukr" },
+                    { name: "Tavba", number: 9, meaning: "Tavba — kechirim" },
+                    { name: "Yunus", number: 10, meaning: "Yunus alayhissalom — iymon" },
+                    { name: "Hud", number: 11, meaning: "Hud alayhissalom — sabr" },
+                    { name: "Yusuf", number: 12, meaning: "Yusuf — go'zal sabr" },
+                    { name: "Ra'd", number: 13, meaning: "Momaqaldiroq — haq" },
+                    { name: "Ibrohim", number: 14, meaning: "Ibrohim alayhissalom — duo" },
+                    { name: "Hijr", number: 15, meaning: "Hijr vodiysi — eslatma" },
+                    { name: "Nahl", number: 16, meaning: "Asalari — ne'mat" },
+                    { name: "Isro", number: 17, meaning: "Me'roj — ulug'vorlik" },
+                    { name: "Kahf", number: 18, meaning: "G'or — fitnalardan panoh" },
+                    { name: "Maryam", number: 19, meaning: "Maryam — ixlos" },
+                    { name: "Toha", number: 20, meaning: "Toha — payg'ambar" },
+                    { name: "Anbiyo", number: 21, meaning: "Payg'ambarlar — birlik" },
+                    { name: "Haj", number: 22, meaning: "Haj — itoat" },
+                    { name: "Mo'minun", number: 23, meaning: "Mo'minlar — najot" },
+                    { name: "Nur", number: 24, meaning: "Yorug'lik — poklik" },
+                    { name: "Furqon", number: 25, meaning: "Farqlovchi — haq" },
+                    { name: "Shuaro", number: 26, meaning: "Shoirlar — hidoyat" },
+                    { name: "Naml", number: 27, meaning: "Chumolilar — hikmat" },
+                    { name: "Qasos", number: 28, meaning: "Qissa — sabr" },
+                    { name: "Ankabut", number: 29, meaning: "O'rgimchak — sinov" },
+                    { name: "Rum", number: 30, meaning: "Rumiy — qudrat" }
+                ];
+                const s = surahList[i % surahList.length]; // sikl emas, to'liq 30 xil
+                // hadislar (qisqa rivoyatlar)
+                const hadithPool = [
+                    "Ro'za qalqondir. (Buxoriy)",
+                    "Saharlikda baraka bor. (Nasai)",
+                    "Iftor paytida duo rad etilmaydi. (Ibn Moja)",
+                    "Kim iymon bilan va savob umidida ro'za tutsa, gunohlari kechiriladi. (Buxoriy)",
+                    "Saxiy ro'zadorning darajasi baland. (Termiziy)",
+                    "Ro'zador uchun ikki shodlik: iftor va ro'zbon. (Muslim)"
+                ];
+                const randomHadith = hadithPool[i % hadithPool.length];
+                return {
+                    day: dayNum,
+                    suraName: s.name,
+                    suraNumber: s.number,
+                    meaning: s.meaning,
+                    hadith: randomHadith + " Ro'zadorlar sabr qiladi."
+                };
+            });
+
+            // ---------- GLOBAL O'ZGARUVCHILAR ----------
+            let userCoords = { lat: 41.2995, lon: 69.2401 }; // default Toshkent
+            let suhoorTimeObj = null, iftarTimeObj = null; // Date obyektlari (bugungi)
+            let currentNextEvent = 'saharlik'; // 'saharlik' yoki 'iftor'
+            let selectedDay = 1;  // 1-index
+
+            // elementlar
+            const locationSpan = document.getElementById('locationDisplay');
+            const suhoorEl = document.getElementById('suhoorTime');
+            const iftarEl = document.getElementById('iftarTime');
+            const countdownEl = document.getElementById('countdown');
+            const nextEventLabel = document.getElementById('nextEventLabel');
+            const statusMsg = document.getElementById('statusMessage');
+            const daysContainer = document.getElementById('daysContainer');
+            const todayBtn = document.getElementById('todayBtn');
+            const refreshLocBtn = document.getElementById('locationRefreshBtn');
+
+            // ---------- VAQTNI HISOBLASH (Fajr & Maghrib) API ersatz ----------
+            // Haqiqiy hisoblash uchun quyosh formulasi (ishonchliligi past). 
+            // Muqobil: latitude asosida taxminiy vaqt (Ramazan 2026 uchun)
+            function computePrayerTimes(lat, lon, date = new Date()) {
+                // oddiy algoritm: saharlik (fajr) taxminan quyosh chiqishidan 1:40 oldin, iftor quyosh botishi.
+                // 2026-mart/april uchun Toshkent lat 41 boʻyicha taxminiy qiymat. Aslida API kerak, lekin namuna sifatda ishlaydi.
+                // Realistik: fajr 04:20, maghrib 18:50 atrofida. Dinamik offset.
+                const dayOfYear = Math.floor((date - new Date(date.getFullYear(), 0, 0)) / (1000 * 60 * 60 * 24));
+                // latitude boʻyicha taxminiy o'zgarish (sekundlar)
+                const latOffset = (lat - 41) * 2; // minutda
+                const lonOffset = (lon - 69) * 0.5; 
+                // taxminiy fajr (dakika)
+                let baseFajr = 280 + dayOfYear * 0.6; // 280min = 4:40, mart oyi ertaroq
+                let baseMaghrib = 1090 - dayOfYear * 0.4; // 1090min = 18:10
+                // offset minut
+                let fajrMin = baseFajr + latOffset * 1.2 + lonOffset * 0.5;
+                let maghribMin = baseMaghrib + latOffset * 0.8 - lonOffset * 0.3;
+
+                fajrMin = Math.min(400, Math.max(220, fajrMin)); // 03:40 - 06:40 oralig
+                maghribMin = Math.min(1140, Math.max(1000, maghribMin)); // 16:40 - 19:00
+
+                const fajrDate = new Date(date);
+                fajrDate.setHours(0, fajrMin, 0, 0);
+                const maghribDate = new Date(date);
+                maghribDate.setHours(0, maghribMin, 0, 0);
+                return { fajr: fajrDate, maghrib: maghribDate };
+            }
+
+            // vaqtni formatlash HH:MM
+            function formatTime(date) {
+                if (!date) return '--:--';
+                return date.toLocaleTimeString('uz-UZ', { hour: '2-digit', minute: '2-digit', hour12: false });
+            }
+
+            // vaqtni sekundgacha yangilash
+            function updateCountdownAndTimes() {
+                if (!suhoorTimeObj || !iftarTimeObj) return;
+
+                const now = new Date();
+                // kun o'zgarishi (kecha yoki ertangi kun) – bugungi saharlik/iftor ishlatiladi, lekin agar hozir iftordan keyin bo'lsa, next ni ertangi saharlikka o'tkazish kerak
+                let targetSuhoor = new Date(suhoorTimeObj);
+                let targetIftar = new Date(iftarTimeObj);
+
+                // agar hozir iftordan keyin bo'lsa, ertangi saharlikni ko'rsat (kunni +1)
+                if (now > targetIftar) {
+                    // ertangi kun uchun hisoblash
+                    const tomorrow = new Date(now);
+                    tomorrow.setDate(tomorrow.getDate() + 1);
+                    const next = computePrayerTimes(userCoords.lat, userCoords.lon, tomorrow);
+                    targetSuhoor = next.fajr;
+                    targetIftar = next.maghrib;
+                    suhoorEl.innerText = formatTime(targetSuhoor);
+                    iftarEl.innerText = formatTime(targetIftar);
+                } else {
+                    suhoorEl.innerText = formatTime(targetSuhoor);
+                    iftarEl.innerText = formatTime(targetIftar);
+                }
+
+                // qaysi biriga qolganini aniqlash (hozir saharlik va iftor oralig'ida yoki saharlikdan oldin)
+                let nextDate, eventName;
+                if (now < targetSuhoor) {
+                    nextDate = targetSuhoor;
+                    eventName = 'saharlik';
+                } else if (now < targetIftar) {
+                    nextDate = targetIftar;
+                    eventName = 'iftorlik';
+                } else {
+                    // yarim tundan keyin, ertangi saharlik
+                    const tomorrow = new Date(now);
+                    tomorrow.setDate(tomorrow.getDate() + 1);
+                    const next = computePrayerTimes(userCoords.lat, userCoords.lon, tomorrow);
+                    nextDate = next.fajr;
+                    eventName = 'saharlik';
+                }
+
+                nextEventLabel.innerText = `(${eventName}gacha)`;
+                const diffMs = nextDate - now;
+                if (diffMs <= 0) {
+                    countdownEl.innerText = 'Vaqt keldi!';
+                    // interaktiv fon effekti
+                    if (eventName === 'iftorlik') document.body.classList.add('iftar-time');
+                    else if (eventName === 'saharlik') document.body.classList.add('saharlik-time');
+                } else {
+                    document.body.classList.remove('iftar-time', 'saharlik-time');
+                    const secs = Math.floor(diffMs / 1000);
+                    const h = Math.floor(secs / 3600);
+                    const m = Math.floor((secs % 3600) / 60);
+                    const s = secs % 60;
+                    countdownEl.innerText = `${h.toString().padStart(2,'0')}:${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}`;
+                }
+                // fon rangini vaqtga qarab (oldingi classni olib tashlash) tekshirish:
+                // interaktiv: agar hozir iftor payti (magribdan keyin 1 soat) maxsus effekt
+                const maghribToday = new Date(iftarTimeObj);
+                if (now > maghribToday && now < new Date(maghribToday.getTime() + 7200000)) {
+                    document.body.classList.add('iftar-time');
+                } else if (now < suhoorTimeObj && now > new Date(suhoorTimeObj.getTime() - 7200000)) {
+                    document.body.classList.add('saharlik-time');
+                }
+            }
+
+            // joylashuvni olish va vaqtlarni hisoblash
+            function refreshLocationAndTimes() {
+                if (navigator.geolocation) {
+                    navigator.geolocation.getCurrentPosition(
+                        (pos) => {
+                            userCoords.lat = pos.coords.latitude;
+                            userCoords.lon = pos.coords.longitude;
+                            locationSpan.innerHTML = `📍 ${userCoords.lat.toFixed(4)}, ${userCoords.lon.toFixed(4)} · Ramazon 2026`;
+                            computeTodayTimes();
+                        },
+                        (err) => {
+                            locationSpan.innerHTML = `📍 Toshkent (taxminiy) · ruxsat berilmadi`;
+                            computeTodayTimes();
+                        }
+                    );
+                } else {
+                    locationSpan.innerHTML = `📍 Geolokatsiya yo‘q, Toshkent bo‘yicha`;
+                    computeTodayTimes();
+                }
+            }
+
+            function computeTodayTimes() {
+                const today = new Date();
+                const times = computePrayerTimes(userCoords.lat, userCoords.lon, today);
+                suhoorTimeObj = times.fajr;
+                iftarTimeObj = times.maghrib;
+                suhoorEl.innerText = formatTime(suhoorTimeObj);
+                iftarEl.innerText = formatTime(iftarTimeObj);
+                updateCountdownAndTimes();
+            }
+
+            // kunlarni render qilish
+            function renderDays(active = 1) {
+                daysContainer.innerHTML = '';
+                ramadanData.forEach(d => {
+                    const card = document.createElement('div');
+                    card.className = `day-card ${d.day === active ? 'active-day' : ''}`;
+                    card.dataset.day = d.day;
+                    card.innerHTML = `
+                        <div class="day-title">🌙 ${d.day}-kun</div>
+                        <div class="sura-info">${d.suraName} (${d.suraNumber}-sura)</div>
+                        <div class="sura-meaning">${d.meaning}</div>
+                        <div class="hadith">${d.hadith}</div>
+                    `;
+                    card.addEventListener('click', () => {
+                        selectedDay = d.day;
+                        renderDays(selectedDay);
+                    });
+                    daysContainer.appendChild(card);
+                });
+            }
+
+            // bugungi kunni tanlash (Ramazon kuni = mart-aprel kunlariga bog'lab bo'lmaydi, shunchaki 1 aprel 1-kun deb faraz)
+            function setTodayAsSelected() {
+                const now = new Date();
+                const start = new Date(2026, 2, 11); // Ramazon 2026 taxminan 11-mart
+                const diffDays = Math.floor((now - start) / (86400000));
+                let day = (diffDays % 30) + 1;
+                if (day < 1) day = 1;
+                if (day > 30) day = 30;
+                selectedDay = day;
+                renderDays(selectedDay);
+            }
+
+            // init va interval
+            function init() {
+                refreshLocationAndTimes();
+                renderDays(1);
+                setTodayAsSelected(); // avtomatik hozirgi kun
+
+                setInterval(() => {
+                    updateCountdownAndTimes();
+                }, 500);
+
+                // tugmalar
+                todayBtn.addEventListener('click', () => {
+                    setTodayAsSelected();
+                });
+
+                refreshLocBtn.addEventListener('click', () => {
+                    refreshLocationAndTimes();
+                });
+            }
+
+            init();
+        })();
+    </script>
+</body>
+</html>
